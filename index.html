@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Debt Reducer</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Debt Reducer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#173f35">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<style>
+:root{
+  --bg:#f3f1ec; --panel:#ffffff; --ink:#1d2622; --muted:#6b746f; --line:#e2ded5;
+  --brand:#173f35; --brand2:#24584a; --gold:#e3b23c; --good:#2f8a5b; --bad:#c2453a; --warn:#c98a12;
+  --shadow:0 2px 10px rgba(20,30,25,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#111614;--panel:#1a211e;--ink:#e9eee9;--muted:#9aa59f;--line:#2a332f;--brand:#1f4d41;--brand2:#2c6a59;--shadow:0 2px 10px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+header.top{background:linear-gradient(160deg,#173f35,#24584a);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 22px}
+header.top .in{max-width:900px;margin:0 auto}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:24px;letter-spacing:.3px}
+h1 small{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}
+.iconbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:15px}
+.big{font-size:40px;font-weight:700;margin:18px 0 2px;font-variant-numeric:tabular-nums}
+.biglbl{opacity:.8;font-size:14px}
+.overall{height:12px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin:14px 0 6px}
+.overall>div{height:100%;background:var(--gold);border-radius:8px;transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;opacity:.8}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}.big{font-size:34px}}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 12px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
+.seg button.on{background:var(--brand);color:#fff}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2a2008}
+.btn.danger{background:var(--bad)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.hint{color:var(--muted);font-size:13px;margin:-4px 0 12px}
+
+/* debt banner card */
+.card{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;border:1px solid var(--line);position:relative}
+.card .stripe{position:absolute;left:0;top:0;bottom:0;width:8px}
+.card .body{padding:16px 16px 14px 24px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cname{font-size:19px;font-weight:700;margin:0}
+.ctype{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+.badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px;background:var(--gold);color:#2a2008;white-space:nowrap}
+.badge.paid{background:var(--good);color:#fff}
+.badge.due{background:var(--bad);color:#fff}
+.cbal{font-size:30px;font-weight:700;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.cbal small{font-size:13px;color:var(--muted);font-weight:500}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.cgrid div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.cgrid b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.cgrid span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+@media (max-width:620px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--good);border-radius:6px;transition:width .4s}
+.barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:5px 0 10px}
+.payoff{font-size:13px;color:var(--muted);margin-bottom:12px}
+.payoff b{color:var(--ink)}
+.payoff .bad{color:var(--bad);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.hist{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:none}
+.hist.open{display:block}
+.hrow{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .amt{font-weight:600;font-variant-numeric:tabular-nums}
+.hrow .pay{color:var(--good)} .hrow .int{color:var(--bad)} .hrow .adj{color:var(--warn)}
+.hrow .x{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 4px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);background:var(--panel);border-radius:16px;border:1px dashed var(--line)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.sectionlbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:22px 0 10px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}
+@media (min-width:620px){.modal{align-items:center}}
+.sheet{background:var(--panel);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+@media (min-width:620px){.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 14px;font-size:20px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.colors button.on{border-color:var(--ink)}
+.note{font-size:13px;color:var(--muted);line-height:1.4}
+
+/* lock */
+#lock{position:fixed;inset:0;background:linear-gradient(160deg,#173f35,#24584a);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:20px}
+#lock.open{display:flex}
+#lock h2{margin:0 0 6px}
+.dots{display:flex;gap:14px;margin:22px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.dots i.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.pad button{height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;cursor:pointer}
+.pad button.blank{visibility:hidden}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2622;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:200}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <div class="titlebar">
+    <h1>Debt Reducer<small id="subtitle">Track it. Pay it. Finish it.</small></h1>
+    <button class="iconbtn" onclick="openSettings()" aria-label="Settings">⚙︎ Settings</button>
+  </div>
+  <div class="big" id="totalOwed">$0.00</div>
+  <div class="biglbl">Total owed across all debts</div>
+  <div class="overall"><div id="overallBar" style="width:0%"></div></div>
+  <div class="biglbl" id="overallLbl">0% paid off</div>
+  <div class="stats">
+    <div class="stat"><b id="sPaid">$0</b><span>Payments logged</span></div>
+    <div class="stat"><b id="sMin">$0</b><span>Monthly minimums</span></div>
+    <div class="stat"><b id="sInt">$0</b><span>Interest per month (est.)</span></div>
+    <div class="stat"><b id="sFree">—</b><span>Debt-free (at minimums)</span></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="seg" id="stratSeg">
+      <button data-s="snowball">Snowball</button>
+      <button data-s="avalanche">Avalanche</button>
+      <button data-s="due">Due date</button>
+    </div>
+    <button class="btn gold" onclick="openDebt()">＋ Add Debt</button>
+  </div>
+  <div class="hint" id="stratHint"></div>
+  <div id="list"></div>
+</div>
+
+<!-- Add / edit debt -->
+<div class="modal" id="mDebt"><div class="sheet">
+  <h2 id="dTitle">Add Debt</h2>
+  <div class="field"><label>Name</label><input id="dName" placeholder="e.g. Toyota Car Loan, Chase Visa"></div>
+  <div class="field"><label>Type</label>
+    <select id="dType"><option>Car Loan</option><option>Credit Card</option><option>Personal Loan</option><option>Mortgage</option><option>Medical</option><option>Student Loan</option><option>Store Card</option><option>Other</option></select></div>
+  <div class="row2">
+    <div class="field"><label>Amount owed now ($)</label><input id="dBal" type="number" inputmode="decimal" step="0.01" min="0"></div>
+    <div class="field"><label>Interest rate (APR %)</label><input id="dApr" type="number" inputmode="decimal" step="0.01" min="0"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>Minimum payment ($)</label><input id="dMin" type="number" inputmode="decimal" step="0.01" min="0"></div>
+    <div class="field"><label>Due day of month</label><input id="dDue" type="number" inputmode="numeric" min="1" max="31" placeholder="1–31"></div>
+  </div>
+  <div class="field" id="dStartWrap"><label>Starting balance ($) <span style="font-weight:400">— for the progress bar; leave blank to use amount owed</span></label><input id="dStart" type="number" inputmode="decimal" step="0.01" min="0"></div>
+  <div class="field"><label>Banner color</label><div class="colors" id="dColors"></div></div>
+  <div class="foot">
+    <button class="btn danger sm" id="dDelete" onclick="deleteDebt()" style="margin-right:auto">Delete</button>
+    <button class="btn ghost" onclick="closeM('mDebt')">Cancel</button>
+    <button class="btn" onclick="saveDebt()">Save</button>
+  </div>
+</div></div>
+
+<!-- Transaction (payment / balance update / interest) -->
+<div class="modal" id="mTx"><div class="sheet">
+  <h2 id="tTitle">Make Payment</h2>
+  <p class="note" id="tNote"></p>
+  <div class="row2">
+    <div class="field"><label id="tAmtLbl">Amount ($)</label><input id="tAmt" type="number" inputmode="decimal" step="0.01" min="0"></div>
+    <div class="field"><label>Date</label><input id="tDate" type="date"></div>
+  </div>
+  <div class="field"><label>Note (optional)</label><input id="tMemo" placeholder="e.g. Paid online, extra payment"></div>
+  <div class="foot">
+    <button class="btn ghost" onclick="closeM('mTx')">Cancel</button>
+    <button class="btn" onclick="saveTx()">Save</button>
+  </div>
+</div></div>
+
+<!-- Settings -->
+<div class="modal" id="mSet"><div class="sheet">
+  <h2>Settings</h2>
+  <div class="field"><label>PIN lock</label>
+    <div class="note" id="pinStatus" style="margin-bottom:8px"></div>
+    <div class="row2">
+      <input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" style="padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px">
+      <button class="btn sm" onclick="setPin()">Set PIN</button>
+    </div>
+    <button class="btn ghost sm" style="margin-top:8px" id="pinOff" onclick="removePin()">Turn off PIN</button>
+  </div>
+  <div class="field" style="margin-top:18px"><label>Backup</label>
+    <p class="note">Your debts are saved on this device only. Make a backup now and then, and use Restore to move your data to another device.</p>
+    <div class="actions">
+      <button class="btn sm" onclick="exportData()">Save Backup File</button>
+      <button class="btn ghost sm" onclick="document.getElementById('imp').click()">Restore from Backup</button>
+      <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this)">
+    </div>
+  </div>
+  <div class="field" style="margin-top:18px"><label>How the numbers work</label>
+    <p class="note"><b>Payment</b> lowers the balance. <b>Add Interest</b> adds one month of interest (balance × APR ÷ 12). <b>Update Balance</b> sets the exact balance from your statement — the easiest way to stay accurate. Payoff estimates assume you pay the minimum each month at the current rate.</p>
+  </div>
+  <div class="foot"><button class="btn" onclick="closeM('mSet')">Done</button></div>
+</div></div>
+
+<!-- PIN lock screen -->
+<div id="lock">
+  <h2>Debt Reducer</h2>
+  <div style="opacity:.8">Enter your PIN</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='debtReducer.v1';
+const COLORS=['#24584a','#2e6fb7','#c2453a','#e3b23c','#7a4fb3','#d16b2c','#3b8f8f','#5a6570'];
+let state={debts:[],strategy:'snowball',pin:null};
+let editId=null, txCtx=null, pickedColor=COLORS[0];
+
+function load(){try{const s=localStorage.getItem(KEY);if(s)state=Object.assign(state,JSON.parse(s));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Could not save on this device');}}
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const money=(n,d=2)=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+// months to pay off at fixed payment
+function monthsToPayoff(bal,apr,pay){
+  if(bal<=0)return 0;
+  if(pay<=0)return Infinity;
+  const r=apr/1200;
+  if(r===0)return Math.ceil(bal/pay);
+  if(pay<=bal*r)return Infinity;
+  return Math.ceil(-Math.log(1-r*bal/pay)/Math.log(1+r));
+}
+function totalInterest(bal,apr,pay){
+  const n=monthsToPayoff(bal,apr,pay); if(!isFinite(n))return Infinity;
+  // simulate for accuracy
+  let b=bal,t=0,r=apr/1200;for(let i=0;i<n&&b>0;i++){const it=b*r;t+=it;b=b+it-pay;}return t;
+}
+function monthLabel(n){const d=new Date();d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-US',{month:'short',year:'numeric'})}
+function durLabel(n){if(n<12)return n+' mo';const y=Math.floor(n/12),m=n%12;return y+' yr'+(y>1?'s':'')+(m?' '+m+' mo':'')}
+function daysUntilDue(day){
+  if(!day)return null;const now=new Date();now.setHours(0,0,0,0);
+  const mk=(y,m)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(day,last))};
+  let d=mk(now.getFullYear(),now.getMonth());if(d<now)d=mk(now.getFullYear(),now.getMonth()+1);
+  return Math.round((d-now)/864e5);
+}
+function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+
+// debt-free estimate: simulate all debts, rolling freed-up minimums into the focus debt
+function debtFreeMonths(){
+  let ds=state.debts.filter(d=>d.balance>0).map(d=>({b:d.balance,r:d.apr/1200,m:d.minPayment,apr:d.apr}));
+  if(!ds.length)return 0;
+  const budget=ds.reduce((s,d)=>s+d.m,0);
+  for(let mo=1;mo<=600;mo++){
+    ds.forEach(d=>{if(d.b>0)d.b+=d.b*d.r});
+    let left=budget;
+    ds.forEach(d=>{if(d.b>0){const p=Math.min(d.m,d.b);d.b-=p;left-=p}});
+    const order=ds.filter(d=>d.b>0).sort(state.strategy==='avalanche'?(a,b)=>b.apr-a.apr:(a,b)=>a.b-b.b);
+    for(const d of order){if(left<=0)break;const p=Math.min(left,d.b);d.b-=p;left-=p}
+    if(ds.every(d=>d.b<=0.005))return mo;
+  }
+  return Infinity;
+}
+
+function sorted(){
+  const a=[...state.debts];
+  const s=state.strategy;
+  a.sort((x,y)=>{
+    const px=x.balance<=0, py=y.balance<=0; if(px!==py)return px?1:-1;
+    if(s==='avalanche')return y.apr-x.apr||x.balance-y.balance;
+    if(s==='due'){const dx=daysUntilDue(x.dueDay),dy=daysUntilDue(y.dueDay);return (dx??99)-(dy??99)}
+    return x.balance-y.balance;
+  });
+  return a;
+}
+
+function render(){
+  const ds=state.debts;
+  const owed=ds.reduce((s,d)=>s+Math.max(0,d.balance),0);
+  const start=ds.reduce((s,d)=>s+d.startBalance,0);
+  const paid=ds.reduce((s,d)=>s+d.history.filter(h=>h.type==='payment').reduce((a,h)=>a+h.amount,0),0);
+  const mins=ds.filter(d=>d.balance>0).reduce((s,d)=>s+d.minPayment,0);
+  const intMo=ds.reduce((s,d)=>s+Math.max(0,d.balance)*d.apr/1200,0);
+  const pct=start>0?Math.max(0,Math.min(100,(1-owed/start)*100)):0;
+  $('totalOwed').textContent=money(owed);
+  $('overallBar').style.width=pct+'%';
+  $('overallLbl').textContent=pct.toFixed(1)+'% paid off  ·  started at '+money(start,0);
+  $('sPaid').textContent=money(paid,0);
+  $('sMin').textContent=money(mins,0);
+  $('sInt').textContent=money(intMo,0);
+  const fm=debtFreeMonths();
+  $('sFree').textContent=!ds.length?'—':fm===0?'Done! 🎉':isFinite(fm)?monthLabel(fm):'Raise payments';
+  document.querySelectorAll('#stratSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===state.strategy));
+  $('stratHint').textContent={
+    snowball:'Snowball: smallest balance first. Pay minimums on everything, put any extra on the ★ Focus debt. Quick wins build momentum.',
+    avalanche:'Avalanche: highest interest rate first. Pay minimums on everything, put any extra on the ★ Focus debt. Saves the most interest.',
+    due:'Sorted by next due date so nothing slips past.'
+  }[state.strategy];
+
+  const list=$('list');
+  if(!ds.length){list.innerHTML='<div class="empty"><b>No debts added yet</b>Tap “Add Debt” to create your first banner — car loan, credit card, anything you owe.</div>';return}
+  const arr=sorted();
+  const focusId=state.strategy!=='due'?(arr.find(d=>d.balance>0)||{}).id:null;
+  let html='',shownPaidLbl=false;
+  arr.forEach(d=>{
+    if(d.balance<=0&&!shownPaidLbl){html+='<div class="sectionlbl">Paid off</div>';shownPaidLbl=true}
+    const p=d.startBalance>0?Math.max(0,Math.min(100,(1-d.balance/d.startBalance)*100)):100;
+    const n=monthsToPayoff(d.balance,d.apr,d.minPayment);
+    const ti=totalInterest(d.balance,d.apr,d.minPayment);
+    const due=daysUntilDue(d.dueDay);
+    const paidAmt=d.history.filter(h=>h.type==='payment').reduce((a,h)=>a+h.amount,0);
+    let badge='';
+    if(d.balance<=0)badge='<span class="badge paid">PAID OFF ✓</span>';
+    else if(d.id===focusId)badge='<span class="badge">★ FOCUS</span>';
+    if(d.balance>0&&due!==null&&due<=5)badge+=' <span class="badge due">Due '+(due===0?'today':'in '+due+'d')+'</span>';
+    let payoff='';
+    if(d.balance>0){
+      if(!isFinite(n))payoff='<span class="bad">At this minimum the balance won’t go down — interest is '+money(d.balance*d.apr/1200)+'/mo.</span>';
+      else payoff='At the minimum: paid off in <b>'+durLabel(n)+'</b> ('+monthLabel(n)+') · about <b>'+money(ti,0)+'</b> more interest';
+    } else payoff='Finished! Total paid: <b>'+money(paidAmt)+'</b>';
+    const hist=[...d.history].sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).map(h=>{
+      const cls=h.type==='payment'?'pay':h.type==='interest'?'int':'adj';
+      const lbl=h.type==='payment'?'Payment':h.type==='interest'?'Interest added':'Balance updated';
+      const amt=h.type==='payment'?'−'+money(h.amount):h.type==='interest'?'+'+money(h.amount):money(h.amount);
+      return '<div class="hrow"><span>'+esc(h.date)+' · '+lbl+(h.memo?' — '+esc(h.memo):'')+'</span><span><span class="amt '+cls+'">'+amt+'</span><button class="x" title="Remove" onclick="delTx(\''+d.id+'\',\''+h.id+'\')">✕</button></span></div>';
+    }).join('')||'<div class="note">No activity yet.</div>';
+    html+='<div class="card"><div class="stripe" style="background:'+d.color+'"></div><div class="body">'+
+      '<div class="chead"><div><h3 class="cname">'+esc(d.name)+'</h3><div class="ctype">'+esc(d.type)+'</div></div><div>'+badge+'</div></div>'+
+      '<div class="cbal">'+money(Math.max(0,d.balance))+' <small>owed</small></div>'+
+      '<div class="cgrid">'+
+        '<div><span>Interest</span><b>'+d.apr.toFixed(2)+'%</b></div>'+
+        '<div><span>Min payment</span><b>'+money(d.minPayment)+'</b></div>'+
+        '<div><span>Due</span><b>'+(d.dueDay?ord(d.dueDay):'—')+'</b></div>'+
+        '<div><span>Payments logged</span><b>'+money(paidAmt,0)+'</b></div>'+
+      '</div>'+
+      '<div class="bar"><div style="width:'+p+'%;background:'+d.color+'"></div></div>'+
+      '<div class="barlbl"><span>'+p.toFixed(1)+'% paid off</span><span>started at '+money(d.startBalance,0)+'</span></div>'+
+      '<div class="payoff">'+payoff+'</div>'+
+      '<div class="actions">'+
+        (d.balance>0?'<button class="btn sm" onclick="openTx(\''+d.id+'\',\'payment\')">Make Payment</button>':'')+
+        '<button class="btn ghost sm" onclick="openTx(\''+d.id+'\',\'adjust\')">Update Balance</button>'+
+        (d.balance>0&&d.apr>0?'<button class="btn ghost sm" onclick="openTx(\''+d.id+'\',\'interest\')">Add Interest</button>':'')+
+        '<button class="btn ghost sm" onclick="toggleHist(\''+d.id+'\')">History</button>'+
+        '<button class="btn ghost sm" onclick="openDebt(\''+d.id+'\')">Edit</button>'+
+      '</div>'+
+      '<div class="hist" id="h_'+d.id+'">'+hist+'</div>'+
+    '</div></div>';
+  });
+  list.innerHTML=html;
+  openHist.forEach(id=>{const e=$('h_'+id);if(e)e.classList.add('open')});
+}
+const openHist=new Set();
+function toggleHist(id){openHist.has(id)?openHist.delete(id):openHist.add(id);$('h_'+id).classList.toggle('open')}
+
+function openM(id){$(id).classList.add('open')}
+function closeM(id){$(id).classList.remove('open')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+function renderColors(){$('dColors').innerHTML=COLORS.map(c=>'<button style="background:'+c+'" class="'+(c===pickedColor?'on':'')+'" onclick="pickedColor=\''+c+'\';renderColors()" type="button"></button>').join('')}
+function openDebt(id){
+  editId=id||null;const d=id?state.debts.find(x=>x.id===id):null;
+  $('dTitle').textContent=d?'Edit Debt':'Add Debt';
+  $('dName').value=d?d.name:'';$('dType').value=d?d.type:'Credit Card';
+  $('dBal').value=d?d.balance:'';$('dApr').value=d?d.apr:'';$('dMin').value=d?d.minPayment:'';
+  $('dDue').value=d&&d.dueDay?d.dueDay:'';$('dStart').value=d?d.startBalance:'';
+  $('dBal').disabled=!!d; $('dBal').title=d?'Use “Update Balance” on the card to change the balance':'';
+  pickedColor=d?d.color:COLORS[state.debts.length%COLORS.length];renderColors();
+  $('dDelete').style.display=d?'':'none';
+  openM('mDebt');setTimeout(()=>$('dName').focus(),50);
+}
+function saveDebt(){
+  const name=$('dName').value.trim();if(!name){toast('Please enter a name');return}
+  const apr=num($('dApr').value),min=num($('dMin').value);
+  let due=parseInt($('dDue').value);due=due>=1&&due<=31?due:null;
+  if(editId){
+    const d=state.debts.find(x=>x.id===editId);
+    Object.assign(d,{name,type:$('dType').value,apr,minPayment:min,dueDay:due,color:pickedColor});
+    const sb=num($('dStart').value);d.startBalance=sb>0?sb:d.startBalance;
+  }else{
+    const bal=num($('dBal').value);if(bal<=0){toast('Enter the amount owed');return}
+    const sb=num($('dStart').value);
+    state.debts.push({id:uid(),name,type:$('dType').value,balance:bal,startBalance:sb>=bal?sb:bal,apr,minPayment:min,dueDay:due,color:pickedColor,history:[],created:today()});
+  }
+  save();closeM('mDebt');render();toast(editId?'Saved':'Debt added');
+}
+function deleteDebt(){
+  const d=state.debts.find(x=>x.id===editId);if(!d)return;
+  if(!confirm('Delete "'+d.name+'" and all its history?'))return;
+  state.debts=state.debts.filter(x=>x.id!==editId);save();closeM('mDebt');render();toast('Deleted');
+}
+
+function openTx(id,type){
+  const d=state.debts.find(x=>x.id===id);txCtx={id,type};
+  $('tDate').value=today();$('tMemo').value='';
+  if(type==='payment'){$('tTitle').textContent='Payment — '+d.name;$('tAmtLbl').textContent='Payment amount ($)';$('tAmt').value=d.minPayment||'';$('tNote').textContent='Current balance '+money(d.balance)+'. The payment is subtracted from the balance.'}
+  if(type==='interest'){const i=+(d.balance*d.apr/1200).toFixed(2);$('tTitle').textContent='Add Interest — '+d.name;$('tAmtLbl').textContent='Interest charged ($)';$('tAmt').value=i;$('tNote').textContent='Estimated one month of interest at '+d.apr+'% APR. Change it to match your statement if it differs.'}
+  if(type==='adjust'){$('tTitle').textContent='Update Balance — '+d.name;$('tAmtLbl').textContent='New balance ($)';$('tAmt').value=d.balance;$('tNote').textContent='Enter the exact balance from your latest statement. This keeps everything accurate, including interest and fees.'}
+  openM('mTx');setTimeout(()=>{$('tAmt').focus();$('tAmt').select()},50);
+}
+function saveTx(){
+  const d=state.debts.find(x=>x.id===txCtx.id);const amt=num($('tAmt').value);
+  if(txCtx.type!=='adjust'&&amt<=0){toast('Enter an amount');return}
+  if(amt<0){toast('Enter an amount');return}
+  const h={id:uid(),ts:Date.now(),type:txCtx.type,date:$('tDate').value||today(),memo:$('tMemo').value.trim()};
+  if(txCtx.type==='payment'){h.amount=amt;d.balance=+(d.balance-amt).toFixed(2)}
+  if(txCtx.type==='interest'){h.amount=amt;d.balance=+(d.balance+amt).toFixed(2)}
+  if(txCtx.type==='adjust'){h.amount=amt;h.prev=d.balance;d.balance=+amt.toFixed(2);if(amt>d.startBalance)d.startBalance=amt}
+  if(d.balance<0)d.balance=0;
+  d.history.push(h);save();closeM('mTx');render();
+  toast(d.balance<=0?'🎉 '+d.name+' is PAID OFF!':txCtx.type==='payment'?'Payment recorded':'Updated');
+}
+function delTx(did,hid){
+  const d=state.debts.find(x=>x.id===did);const h=d.history.find(x=>x.id===hid);
+  if(!confirm('Remove this entry and undo its effect on the balance?'))return;
+  if(h.type==='payment')d.balance=+(d.balance+h.amount).toFixed(2);
+  if(h.type==='interest')d.balance=+Math.max(0,d.balance-h.amount).toFixed(2);
+  if(h.type==='adjust'&&typeof h.prev==='number')d.balance=h.prev;
+  d.history=d.history.filter(x=>x.id!==hid);save();render();
+}
+
+document.querySelectorAll('#stratSeg button').forEach(b=>b.onclick=()=>{state.strategy=b.dataset.s;save();render()});
+
+// settings / PIN
+function openSettings(){$('pinStatus').textContent=state.pin?'PIN lock is ON. The app asks for your PIN each time it opens.':'PIN lock is OFF.';$('pinOff').style.display=state.pin?'':'none';$('pinNew').value='';openM('mSet')}
+function setPin(){const p=$('pinNew').value;if(!/^\d{4}$/.test(p)){toast('PIN must be 4 digits');return}state.pin=p;save();openSettings();toast('PIN set')}
+function removePin(){state.pin=null;save();openSettings();toast('PIN turned off')}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='debt-reducer-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.debts))throw 0;if(!confirm('Replace everything here with this backup?'))return;state=Object.assign({debts:[],strategy:'snowball',pin:null},s);save();render();closeM('mSet');toast('Backup restored')}catch(e){toast('That file is not a Debt Reducer backup')}};
+  r.readAsText(f);inp.value='';
+}
+let entry='';
+function buildPad(){
+  const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  $('pad').innerHTML=keys.map(k=>'<button class="'+(k===''?'blank':'')+'" data-k="'+k+'">'+k+'</button>').join('');
+  $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>pinKey(b.dataset.k));
+}
+function pinKey(k){
+  if(k==='⌫')entry=entry.slice(0,-1);else if(entry.length<4)entry+=k;
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<entry.length));
+  if(entry.length===4){
+    if(entry===state.pin){$('lock').classList.remove('open');entry=''}
+    else{$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');entry='';[...$('dots').children].forEach(d=>d.classList.remove('f'))},400)}
+  }
+}
+
+load();buildPad();render();
+if(state.pin)$('lock').classList.add('open');
+</script>
+</body>
+</html>
