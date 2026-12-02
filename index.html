@@ -3,472 +3,585 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Debt Reducer</title>
+<title>Debt Tracker</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Debt Reducer">
+<meta name="apple-mobile-web-app-title" content="Debt Tracker">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#173f35">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <style>
 :root{
-  --bg:#f3f1ec; --panel:#ffffff; --ink:#1d2622; --muted:#6b746f; --line:#e2ded5;
-  --brand:#173f35; --brand2:#24584a; --gold:#e3b23c; --good:#2f8a5b; --bad:#c2453a; --warn:#c98a12;
-  --shadow:0 2px 10px rgba(20,30,25,.08);
+  --bg:#f2f0eb;--panel:#fff;--ink:#1c2420;--muted:#6c7570;--line:#e4e0d7;--soft:#f6f4ef;
+  --brand:#173f35;--brand2:#25594b;--gold:#e3b23c;--good:#2f8a5b;--bad:#c2453a;
+  --shadow:0 1px 6px rgba(20,30,25,.07);
 }
 @media (prefers-color-scheme: dark){
-  :root{--bg:#111614;--panel:#1a211e;--ink:#e9eee9;--muted:#9aa59f;--line:#2a332f;--brand:#1f4d41;--brand2:#2c6a59;--shadow:0 2px 10px rgba(0,0,0,.4)}
+  :root{--bg:#0f1412;--panel:#18201c;--ink:#e8ede9;--muted:#98a39d;--line:#29322e;--soft:#1f2824;--shadow:0 1px 6px rgba(0,0,0,.4)}
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:900px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
-header.top{background:linear-gradient(160deg,#173f35,#24584a);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 22px}
-header.top .in{max-width:900px;margin:0 auto}
-.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{margin:0;font-size:24px;letter-spacing:.3px}
-h1 small{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}
-.iconbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:15px}
-.big{font-size:40px;font-weight:700;margin:18px 0 2px;font-variant-numeric:tabular-nums}
-.biglbl{opacity:.8;font-size:14px}
-.overall{height:12px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin:14px 0 6px}
-.overall>div{height:100%;background:var(--gold);border-radius:8px;transition:width .4s}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;opacity:.8}
-@media (max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}.big{font-size:34px}}
+.num{font-variant-numeric:tabular-nums}
 
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 12px}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
-.seg button.on{background:var(--brand);color:#fff}
-.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
-.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-.btn.gold{background:var(--gold);color:#2a2008}
-.btn.danger{background:var(--bad)}
-.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
-.hint{color:var(--muted);font-size:13px;margin:-4px 0 12px}
+/* header */
+header{background:linear-gradient(160deg,#143a31,#25594b);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
+.hin{max-width:760px;margin:0 auto}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app{font-size:15px;font-weight:600;opacity:.85;letter-spacing:.3px}
+.gear{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer}
+.month{display:flex;align-items:center;gap:6px;margin-top:10px}
+.month button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.month b{font-size:20px;min-width:150px;text-align:center}
+.month .today{width:auto;padding:0 10px;font-size:13px}
+.due{font-size:38px;font-weight:700;margin:12px 0 0}
+.duelbl{font-size:13px;opacity:.85}
+.pbar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin:12px 0 6px}
+.pbar>div{height:100%;background:var(--gold);border-radius:6px;transition:width .35s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:rgba(255,255,255,.1);border-radius:11px;padding:8px 10px}
+.stat b{display:block;font-size:16px}
+.stat span{font-size:11px;opacity:.8}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.due{font-size:34px}}
 
-/* debt banner card */
-.card{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;border:1px solid var(--line);position:relative}
-.card .stripe{position:absolute;left:0;top:0;bottom:0;width:8px}
-.card .body{padding:16px 16px 14px 24px}
-.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.cname{font-size:19px;font-weight:700;margin:0}
-.ctype{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
-.badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px;background:var(--gold);color:#2a2008;white-space:nowrap}
-.badge.paid{background:var(--good);color:#fff}
-.badge.due{background:var(--bad);color:#fff}
-.cbal{font-size:30px;font-weight:700;margin:10px 0 0;font-variant-numeric:tabular-nums}
-.cbal small{font-size:13px;color:var(--muted);font-weight:500}
-.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.cgrid div{background:var(--bg);border-radius:10px;padding:8px 10px}
-.cgrid b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
-.cgrid span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-@media (max-width:620px){.cgrid{grid-template-columns:repeat(2,1fr)}}
-.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
-.bar>div{height:100%;background:var(--good);border-radius:6px;transition:width .4s}
-.barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:5px 0 10px}
-.payoff{font-size:13px;color:var(--muted);margin-bottom:12px}
-.payoff b{color:var(--ink)}
-.payoff .bad{color:var(--bad);font-weight:600}
-.actions{display:flex;flex-wrap:wrap;gap:8px}
-.hist{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:none}
-.hist.open{display:block}
-.hrow{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
-.hrow:last-child{border-bottom:0}
-.hrow .amt{font-weight:600;font-variant-numeric:tabular-nums}
-.hrow .pay{color:var(--good)} .hrow .int{color:var(--bad)} .hrow .adj{color:var(--warn)}
-.hrow .x{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 4px}
-.empty{text-align:center;padding:40px 20px;color:var(--muted);background:var(--panel);border-radius:16px;border:1px dashed var(--line)}
-.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
-.sectionlbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:22px 0 10px}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom))}
+.bar{display:flex;gap:8px;align-items:center;margin:4px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs{display:flex;flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--brand);color:#fff}
+.add{border:0;background:var(--gold);color:#2a2008;font-weight:700;border-radius:12px;height:42px;padding:0 14px;cursor:pointer;white-space:nowrap}
 
-/* modal */
+/* groups */
+.group{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.ghead{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--soft);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.ghead .num{text-transform:none;letter-spacing:0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);position:relative;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item .stripe{width:5px;align-self:stretch;border-radius:0 3px 3px 0;flex:none}
+.item .main{flex:1;min-width:0}
+.item .name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.item .sub .late{color:var(--bad);font-weight:700}
+.item .sub .soon{color:#b77a0c;font-weight:700}
+.item .amt{font-weight:700;font-size:16px;text-align:right}
+.item.paid .name,.item.paid .amt{color:var(--muted)}
+.item.paid .name{text-decoration:line-through;text-decoration-color:rgba(128,128,128,.6)}
+.chk{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;color:transparent}
+.item.paid .chk{background:var(--good);border-color:var(--good);color:#fff}
+.mini{height:5px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px;max-width:260px}
+.mini>div{height:100%;border-radius:4px}
+.sortrow{display:flex;align-items:center;gap:8px;margin:-2px 0 12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px}
+.pill button{border:0;background:none;padding:6px 11px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.pill button.on{background:var(--brand);color:#fff}
+.linkbtn{border:0;background:none;color:var(--brand2);font-weight:700;font-size:13px;cursor:pointer;margin-left:auto;padding:6px 2px}
+@media (prefers-color-scheme: dark){.linkbtn{color:var(--gold)}}
+.date{flex:none;width:44px;text-align:center;line-height:1.05}
+.date b{display:block;font-size:19px}
+.date span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.date.late b,.date.late span{color:var(--bad)}
+.date.soon b,.date.soon span{color:#b77a0c}
+.date.none b{color:var(--muted);font-size:15px}
+.item.paid .date b{color:var(--muted)}
+.ddrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ddrow span{flex:1;font-weight:600}
+.ddrow small{color:var(--muted);font-weight:500;margin-left:4px}
+.ddrow input{width:76px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:16px;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:30px 16px;background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+.debtsum{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:var(--muted);line-height:1.45}
+.debtsum b{color:var(--ink)}
+
+/* sheet */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .modal.open{display:flex}
-@media (min-width:620px){.modal{align-items:center}}
-.sheet{background:var(--panel);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-@media (min-width:620px){.sheet{border-radius:18px}}
-.sheet h2{margin:0 0 14px;font-size:20px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
-.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sheet .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.colors{display:flex;gap:8px;flex-wrap:wrap}
-.colors button{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer}
-.colors button.on{border-color:var(--ink)}
-.note{font-size:13px;color:var(--muted);line-height:1.4}
+@media (min-width:600px){.modal{align-items:center}}
+.sheet{background:var(--panel);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:600px){.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.sheet h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 8px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:11px;padding:10px 15px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--bad)}
+.btn.sm{padding:8px 11px;font-size:14px}
+.note{font-size:13px;color:var(--muted);line-height:1.45;margin:4px 0 8px}
+.box{background:var(--soft);border-radius:12px;padding:12px;margin-bottom:8px}
+.box .big{font-size:24px;font-weight:700}
+.hist .h{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.hist .h:last-child{border-bottom:0}
+.hist .x{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 4px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;margin:6px 0 10px;cursor:pointer}
+.toggle input{width:22px;height:22px}
 
 /* lock */
-#lock{position:fixed;inset:0;background:linear-gradient(160deg,#173f35,#24584a);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:20px}
+#lock{position:fixed;inset:0;background:linear-gradient(160deg,#143a31,#25594b);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100}
 #lock.open{display:flex}
-#lock h2{margin:0 0 6px}
 .dots{display:flex;gap:14px;margin:22px 0}
 .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
 .dots i.f{background:#fff}
-.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
-.pad button{height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;cursor:pointer}
-.pad button.blank{visibility:hidden}
-.shake{animation:sh .35s}
-@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2622;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:200}
-.toast.show{opacity:1}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px}
+.pad button{height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:27px;cursor:pointer}
+.pad .blank{visibility:hidden}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1c2420;color:#fff;padding:11px 14px 11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:200;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{background:none;border:0;color:var(--gold);font-weight:700;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
 
-<header class="top"><div class="in">
-  <div class="titlebar">
-    <h1>Debt Reducer<small id="subtitle">Track it. Pay it. Finish it.</small></h1>
-    <button class="iconbtn" onclick="openSettings()" aria-label="Settings">⚙︎ Settings</button>
+<header><div class="hin">
+  <div class="hrow">
+    <div class="app">DEBT TRACKER</div>
+    <button class="gear" onclick="openSettings()" aria-label="Settings">⚙︎</button>
   </div>
-  <div class="big" id="totalOwed">$0.00</div>
-  <div class="biglbl">Total owed across all debts</div>
-  <div class="overall"><div id="overallBar" style="width:0%"></div></div>
-  <div class="biglbl" id="overallLbl">0% paid off</div>
+  <div class="month">
+    <button onclick="shiftMonth(-1)" aria-label="Previous month">‹</button>
+    <b id="mLabel"></b>
+    <button onclick="shiftMonth(1)" aria-label="Next month">›</button>
+    <button class="today" id="todayBtn" onclick="viewMonth=curMonth();render()">Today</button>
+  </div>
+  <div class="due num" id="hDue">$0.00</div>
+  <div class="duelbl" id="hDueLbl">still due this month</div>
+  <div class="pbar"><div id="hBar"></div></div>
+  <div class="duelbl" id="hPct"></div>
   <div class="stats">
-    <div class="stat"><b id="sPaid">$0</b><span>Payments logged</span></div>
-    <div class="stat"><b id="sMin">$0</b><span>Monthly minimums</span></div>
-    <div class="stat"><b id="sInt">$0</b><span>Interest per month (est.)</span></div>
-    <div class="stat"><b id="sFree">—</b><span>Debt-free (at minimums)</span></div>
+    <div class="stat"><b class="num" id="sTotal"></b><span>Monthly bills</span></div>
+    <div class="stat"><b class="num" id="sPaid"></b><span>Paid this month</span></div>
+    <div class="stat"><b class="num" id="sCount"></b><span>Bills paid</span></div>
+    <div class="stat"><b class="num" id="sOwed"></b><span>Total debt owed</span></div>
   </div>
 </div></header>
 
 <div class="wrap">
-  <div class="toolbar">
-    <div class="seg" id="stratSeg">
-      <button data-s="snowball">Snowball</button>
-      <button data-s="avalanche">Avalanche</button>
-      <button data-s="due">Due date</button>
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button data-t="all">All</button>
+      <button data-t="unpaid">Unpaid</button>
+      <button data-t="paid">Paid</button>
+      <button data-t="debts">Debts</button>
     </div>
-    <button class="btn gold" onclick="openDebt()">＋ Add Debt</button>
+    <button class="add" onclick="openBill()">＋ Bill</button>
   </div>
-  <div class="hint" id="stratHint"></div>
+  <div class="sortrow">Sort by
+    <div class="pill" id="sortPill"><button data-s="due">Due date</button><button data-s="cat">Category</button></div>
+    <button class="linkbtn" onclick="openDueDays()">Set due dates</button>
+  </div>
   <div id="list"></div>
 </div>
 
-<!-- Add / edit debt -->
-<div class="modal" id="mDebt"><div class="sheet">
-  <h2 id="dTitle">Add Debt</h2>
-  <div class="field"><label>Name</label><input id="dName" placeholder="e.g. Toyota Car Loan, Chase Visa"></div>
-  <div class="field"><label>Type</label>
-    <select id="dType"><option>Car Loan</option><option>Credit Card</option><option>Personal Loan</option><option>Mortgage</option><option>Medical</option><option>Student Loan</option><option>Store Card</option><option>Other</option></select></div>
-  <div class="row2">
-    <div class="field"><label>Amount owed now ($)</label><input id="dBal" type="number" inputmode="decimal" step="0.01" min="0"></div>
-    <div class="field"><label>Interest rate (APR %)</label><input id="dApr" type="number" inputmode="decimal" step="0.01" min="0"></div>
+<!-- Bill sheet -->
+<div class="modal" id="mBill"><div class="sheet">
+  <h2 id="bTitle">Bill</h2>
+  <div id="bPayBox"></div>
+  <h3>Details</h3>
+  <div class="field"><label>Name</label><input id="bName"></div>
+  <div class="r2">
+    <div class="field"><label>Monthly payment ($)</label><input id="bAmt" type="number" inputmode="decimal" step="0.01" min="0"></div>
+    <div class="field"><label>Due day (1–31)</label><input id="bDue" type="number" inputmode="numeric" min="1" max="31" placeholder="optional"></div>
   </div>
-  <div class="row2">
-    <div class="field"><label>Minimum payment ($)</label><input id="dMin" type="number" inputmode="decimal" step="0.01" min="0"></div>
-    <div class="field"><label>Due day of month</label><input id="dDue" type="number" inputmode="numeric" min="1" max="31" placeholder="1–31"></div>
+  <div class="field"><label>Category</label><select id="bCat"></select></div>
+  <label class="toggle"><input type="checkbox" id="bIsDebt" onchange="$('bDebtF').style.display=this.checked?'':'none'"> This is a debt (has a balance to pay off)</label>
+  <div id="bDebtF">
+    <div class="r2">
+      <div class="field"><label>Balance owed ($)</label><input id="bBal" type="number" inputmode="decimal" step="0.01" min="0" placeholder="from statement"></div>
+      <div class="field"><label>Interest rate (APR %)</label><input id="bApr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="optional"></div>
+    </div>
+    <div class="field"><label>Starting balance ($) — for the progress bar</label><input id="bStart" type="number" inputmode="decimal" step="0.01" min="0" placeholder="leave blank to use balance"></div>
   </div>
-  <div class="field" id="dStartWrap"><label>Starting balance ($) <span style="font-weight:400">— for the progress bar; leave blank to use amount owed</span></label><input id="dStart" type="number" inputmode="decimal" step="0.01" min="0"></div>
-  <div class="field"><label>Banner color</label><div class="colors" id="dColors"></div></div>
+  <div class="field"><label>Notes</label><input id="bNotes" placeholder="account #, website, autopay…"></div>
   <div class="foot">
-    <button class="btn danger sm" id="dDelete" onclick="deleteDebt()" style="margin-right:auto">Delete</button>
-    <button class="btn ghost" onclick="closeM('mDebt')">Cancel</button>
-    <button class="btn" onclick="saveDebt()">Save</button>
+    <button class="btn danger sm" id="bDel" onclick="deleteBill()" style="margin-right:auto">Delete</button>
+    <button class="btn ghost" onclick="closeM('mBill')">Cancel</button>
+    <button class="btn" onclick="saveBill()">Save</button>
   </div>
+  <div id="bHistWrap"><h3>History</h3><div class="hist" id="bHist"></div></div>
 </div></div>
 
-<!-- Transaction (payment / balance update / interest) -->
-<div class="modal" id="mTx"><div class="sheet">
-  <h2 id="tTitle">Make Payment</h2>
-  <p class="note" id="tNote"></p>
-  <div class="row2">
-    <div class="field"><label id="tAmtLbl">Amount ($)</label><input id="tAmt" type="number" inputmode="decimal" step="0.01" min="0"></div>
-    <div class="field"><label>Date</label><input id="tDate" type="date"></div>
-  </div>
-  <div class="field"><label>Note (optional)</label><input id="tMemo" placeholder="e.g. Paid online, extra payment"></div>
-  <div class="foot">
-    <button class="btn ghost" onclick="closeM('mTx')">Cancel</button>
-    <button class="btn" onclick="saveTx()">Save</button>
-  </div>
+<!-- Due days -->
+<div class="modal" id="mDue"><div class="sheet">
+  <h2>Set Due Dates</h2>
+  <p class="note">Enter the day of the month each bill is due (1–31). Leave blank if you're not sure yet.</p>
+  <div id="ddList"></div>
+  <div class="foot"><button class="btn ghost" onclick="closeM('mDue')">Cancel</button><button class="btn" onclick="saveDueDays()">Save</button></div>
 </div></div>
 
 <!-- Settings -->
 <div class="modal" id="mSet"><div class="sheet">
   <h2>Settings</h2>
-  <div class="field"><label>PIN lock</label>
-    <div class="note" id="pinStatus" style="margin-bottom:8px"></div>
-    <div class="row2">
-      <input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" style="padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px">
-      <button class="btn sm" onclick="setPin()">Set PIN</button>
-    </div>
-    <button class="btn ghost sm" style="margin-top:8px" id="pinOff" onclick="removePin()">Turn off PIN</button>
+  <h3>PIN lock</h3>
+  <div class="note" id="pinStatus"></div>
+  <div class="r2">
+    <input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" style="padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px">
+    <button class="btn sm" onclick="setPin()">Set PIN</button>
   </div>
-  <div class="field" style="margin-top:18px"><label>Backup</label>
-    <p class="note">Your debts are saved on this device only. Make a backup now and then, and use Restore to move your data to another device.</p>
-    <div class="actions">
-      <button class="btn sm" onclick="exportData()">Save Backup File</button>
-      <button class="btn ghost sm" onclick="document.getElementById('imp').click()">Restore from Backup</button>
-      <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this)">
-    </div>
+  <button class="btn ghost sm" id="pinOff" style="margin-top:8px" onclick="removePin()">Turn off PIN</button>
+  <h3>Backup</h3>
+  <p class="note">Your bills are saved on this device only. Save a backup now and then. Restore also moves your data to another device.</p>
+  <div class="foot" style="justify-content:flex-start;margin-top:0">
+    <button class="btn sm" onclick="exportData()">Save Backup File</button>
+    <button class="btn ghost sm" onclick="$('imp').click()">Restore Backup</button>
+    <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this)">
   </div>
-  <div class="field" style="margin-top:18px"><label>How the numbers work</label>
-    <p class="note"><b>Payment</b> lowers the balance. <b>Add Interest</b> adds one month of interest (balance × APR ÷ 12). <b>Update Balance</b> sets the exact balance from your statement — the easiest way to stay accurate. Payoff estimates assume you pay the minimum each month at the current rate.</p>
+  <div id="oldWrap" style="display:none">
+    <h3>Old version</h3>
+    <p class="note" id="oldNote"></p>
+    <button class="btn ghost sm" onclick="importOld()">Bring in old debts</button>
   </div>
+  <h3>How it works</h3>
+  <p class="note">Tap the circle to mark a bill paid for the month you're viewing. Each new month starts unpaid. Tap a bill's name to see details, record an extra payment, or update its balance.<br><br>For debts, marking a bill paid lowers the balance by the payment minus one month of interest (when you've entered the APR). Statements also include escrow and fees, so use <b>Update balance</b> now and then to match your statement exactly.</p>
   <div class="foot"><button class="btn" onclick="closeM('mSet')">Done</button></div>
 </div></div>
 
-<!-- PIN lock screen -->
 <div id="lock">
-  <h2>Debt Reducer</h2>
+  <h2 style="margin:0 0 6px">Debt Tracker</h2>
   <div style="opacity:.8">Enter your PIN</div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
 <script>
-const KEY='debtReducer.v1';
-const COLORS=['#24584a','#2e6fb7','#c2453a','#e3b23c','#7a4fb3','#d16b2c','#3b8f8f','#5a6570'];
-let state={debts:[],strategy:'snowball',pin:null};
-let editId=null, txCtx=null, pickedColor=COLORS[0];
+const KEY='debtTracker.v2', OLDKEY='debtReducer.v1';
+const CATS=[
+  ['Housing & Home','#25594b'],['Auto','#2e6fb7'],['Cards & Loans','#c2453a'],['Utilities & Services','#3b8f8f'],
+  ['Health','#7a4fb3'],['Giving & Family','#d19a1f'],['Savings & Investing','#2f8a5b'],['Other','#6b7570']
+];
+const catColor=c=>(CATS.find(x=>x[0]===c)||CATS[CATS.length-1])[1];
+const SEED=[
+  ['Mortgage',1650,'Housing & Home',1],['TD Auto',750,'Auto',1],['IRS',535,'Cards & Loans',1],['Church Tithe',450,'Giving & Family',0],
+  ['NFCU Visa',389.61,'Cards & Loans',1],['Amazon',320,'Cards & Loans',1],['Cell Phone',290,'Utilities & Services',0],
+  ['Empire Today',288,'Cards & Loans',1],['HDHI',250,'Other',0],['Main One',231,'Other',0],['AAA Auto Insurance',216,'Auto',0],
+  ['Medical Care Fund',200,'Health',0],['Sunrun #1',199.24,'Housing & Home',0],['Helendale CSD',160,'Housing & Home',0],
+  ['Support for Mom',150,'Giving & Family',0],['Robinhood',120,'Savings & Investing',0],['Ashley Furniture',100,'Cards & Loans',1],
+  ['Southwest Gas',100,'Utilities & Services',0],['Old Republic Warranty',98,'Housing & Home',0],['Sunrun #2',98,'Housing & Home',0],
+  ['UIA Internet',80,'Utilities & Services',0],['TRICARE West',65,'Health',0],['Service Finance',60,'Cards & Loans',1],['Google Cloud',9.99,'Utilities & Services',0]
+];
 
-function load(){try{const s=localStorage.getItem(KEY);if(s)state=Object.assign(state,JSON.parse(s));}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Could not save on this device');}}
 const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const r2=n=>Math.round(n*100)/100;
 const money=(n,d=2)=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const curMonth=()=>todayStr().slice(0,7);
+const monthName=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 
-// months to pay off at fixed payment
+let state=null, viewMonth=curMonth(), tab='all', editId=null;
+
+function seed(){
+  return {bills:SEED.map(([name,amount,cat,debt],i)=>({id:uid()+i,name,amount,cat,dueDay:null,isDebt:!!debt,balance:null,apr:null,startBalance:null,notes:'',history:[]})),pin:null};
+}
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s){state=JSON.parse(s);return}}catch(e){}
+  state=seed();
+  try{const o=JSON.parse(localStorage.getItem(OLDKEY)||'null');if(o&&o.pin)state.pin=o.pin}catch(e){}
+  save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){showToast('Could not save on this device')}}
+
+const paysIn=(b,m)=>b.history.filter(h=>h.type==='pay'&&h.month===m);
+const paidIn=(b,m)=>paysIn(b,m).reduce((s,h)=>s+h.amount,0);
+const isPaid=(b,m)=>paysIn(b,m).length>0;
+const hasBal=b=>b.isDebt&&typeof b.balance==='number';
+
 function monthsToPayoff(bal,apr,pay){
-  if(bal<=0)return 0;
-  if(pay<=0)return Infinity;
-  const r=apr/1200;
-  if(r===0)return Math.ceil(bal/pay);
-  if(pay<=bal*r)return Infinity;
+  if(bal<=0)return 0;if(pay<=0)return Infinity;const r=(apr||0)/1200;
+  if(!r)return Math.ceil(bal/pay);if(pay<=bal*r)return Infinity;
   return Math.ceil(-Math.log(1-r*bal/pay)/Math.log(1+r));
 }
-function totalInterest(bal,apr,pay){
-  const n=monthsToPayoff(bal,apr,pay); if(!isFinite(n))return Infinity;
-  // simulate for accuracy
-  let b=bal,t=0,r=apr/1200;for(let i=0;i<n&&b>0;i++){const it=b*r;t+=it;b=b+it-pay;}return t;
-}
-function monthLabel(n){const d=new Date();d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-US',{month:'short',year:'numeric'})}
-function durLabel(n){if(n<12)return n+' mo';const y=Math.floor(n/12),m=n%12;return y+' yr'+(y>1?'s':'')+(m?' '+m+' mo':'')}
-function daysUntilDue(day){
-  if(!day)return null;const now=new Date();now.setHours(0,0,0,0);
-  const mk=(y,m)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(day,last))};
-  let d=mk(now.getFullYear(),now.getMonth());if(d<now)d=mk(now.getFullYear(),now.getMonth()+1);
-  return Math.round((d-now)/864e5);
-}
-function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function inMonths(n){const d=new Date();d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-US',{month:'short',year:'numeric'})}
 
-// debt-free estimate: simulate all debts, rolling freed-up minimums into the focus debt
-function debtFreeMonths(){
-  let ds=state.debts.filter(d=>d.balance>0).map(d=>({b:d.balance,r:d.apr/1200,m:d.minPayment,apr:d.apr}));
-  if(!ds.length)return 0;
-  const budget=ds.reduce((s,d)=>s+d.m,0);
-  for(let mo=1;mo<=600;mo++){
-    ds.forEach(d=>{if(d.b>0)d.b+=d.b*d.r});
-    let left=budget;
-    ds.forEach(d=>{if(d.b>0){const p=Math.min(d.m,d.b);d.b-=p;left-=p}});
-    const order=ds.filter(d=>d.b>0).sort(state.strategy==='avalanche'?(a,b)=>b.apr-a.apr:(a,b)=>a.b-b.b);
-    for(const d of order){if(left<=0)break;const p=Math.min(left,d.b);d.b-=p;left-=p}
-    if(ds.every(d=>d.b<=0.005))return mo;
+// apply a payment to a bill; returns the history entry
+function applyPay(b,amount,date,month,memo){
+  const h={id:uid(),type:'pay',amount:r2(amount),date,month,memo:memo||'',principal:0,ts:Date.now()};
+  if(hasBal(b)&&b.balance>0){
+    const interest=b.balance*(b.apr||0)/1200;
+    h.principal=r2(Math.min(b.balance,Math.max(0,amount-interest)));
+    b.balance=r2(b.balance-h.principal);
   }
-  return Infinity;
+  b.history.push(h);return h;
+}
+function removeEntry(b,hid){
+  const h=b.history.find(x=>x.id===hid);if(!h)return;
+  if(h.type==='pay'&&h.principal&&hasBal(b))b.balance=r2(b.balance+h.principal);
+  if(h.type==='adjust'&&typeof h.prev==='number')b.balance=h.prev;
+  b.history=b.history.filter(x=>x.id!==hid);
 }
 
-function sorted(){
-  const a=[...state.debts];
-  const s=state.strategy;
-  a.sort((x,y)=>{
-    const px=x.balance<=0, py=y.balance<=0; if(px!==py)return px?1:-1;
-    if(s==='avalanche')return y.apr-x.apr||x.balance-y.balance;
-    if(s==='due'){const dx=daysUntilDue(x.dueDay),dy=daysUntilDue(y.dueDay);return (dx??99)-(dy??99)}
-    return x.balance-y.balance;
-  });
-  return a;
+function dueInfo(b){
+  if(!b.dueDay||viewMonth!==curMonth())return '';
+  const t=new Date();const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+  const day=Math.min(b.dueDay,last), diff=day-t.getDate();
+  if(isPaid(b,viewMonth))return 'Due '+ord(b.dueDay);
+  if(diff<0)return '<span class="late">Past due · '+ord(b.dueDay)+'</span>';
+  if(diff===0)return '<span class="late">Due today</span>';
+  if(diff<=5)return '<span class="soon">Due in '+diff+' day'+(diff>1?'s':'')+'</span>';
+  return 'Due '+ord(b.dueDay);
+}
+
+function dueStatus(b){
+  if(!b.dueDay)return 'none';
+  if(viewMonth!==curMonth()||isPaid(b,viewMonth))return '';
+  const t=new Date(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+  const diff=Math.min(b.dueDay,last)-t.getDate();
+  return diff<=0?'late':diff<=5?'soon':'';
+}
+function rowHTML(b,m,useDate){
+  const color=catColor(b.cat), paid=isPaid(b,m);
+  const parts=[];
+  if(useDate){
+    const st=dueStatus(b);
+    if(st==='late'){const di=dueInfo(b);parts.push(di)}
+    else if(st==='soon')parts.push(dueInfo(b));
+    if(!b.isDebt||tab!=='debts')parts.push(esc(b.cat));
+  }else{const di=dueInfo(b);if(di)parts.push(di)}
+  if(b.isDebt){
+    if(hasBal(b)){
+      if(b.balance<=0)parts.push('<b style="color:var(--good)">Paid off ✓</b>');
+      else{parts.push('Owe '+money(b.balance,0));
+        if(tab==='debts'){const n=monthsToPayoff(b.balance,b.apr,b.amount);parts.push(isFinite(n)?'payoff ~'+inMonths(n):'<span class="late">payment below interest</span>')}}
+    } else if(tab==='debts')parts.push('Tap to add balance');
+  }
+  if(paid){const pa=paidIn(b,m);if(Math.abs(pa-b.amount)>0.005)parts.push('Paid '+money(pa))}
+  let mini='';
+  if(tab==='debts'&&hasBal(b)&&b.startBalance>0){const p=Math.max(0,Math.min(100,(1-b.balance/b.startBalance)*100));mini='<div class="mini"><div style="width:'+p+'%;background:'+color+'"></div></div>'}
+  let lead='<div class="stripe" style="background:'+color+'"></div>';
+  if(useDate){
+    const st=dueStatus(b);const mon=new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-US',{month:'short'});
+    lead+=b.dueDay?'<div class="date '+st+'"><span>'+mon+'</span><b class="num">'+b.dueDay+'</b></div>':'<div class="date none"><span>Due</span><b>—</b></div>';
+  }
+  return '<div class="item'+(paid?' paid':'')+'" onclick="openBill(\''+b.id+'\')">'+lead+
+    '<div class="main"><div class="name">'+esc(b.name)+'</div>'+(parts.length?'<div class="sub">'+parts.join(' · ')+'</div>':'')+mini+'</div>'+
+    '<div class="amt num">'+money(b.amount)+'</div>'+
+    '<button class="chk" aria-label="Mark paid" onclick="event.stopPropagation();togglePaid(\''+b.id+'\')">✓</button></div>';
 }
 
 function render(){
-  const ds=state.debts;
-  const owed=ds.reduce((s,d)=>s+Math.max(0,d.balance),0);
-  const start=ds.reduce((s,d)=>s+d.startBalance,0);
-  const paid=ds.reduce((s,d)=>s+d.history.filter(h=>h.type==='payment').reduce((a,h)=>a+h.amount,0),0);
-  const mins=ds.filter(d=>d.balance>0).reduce((s,d)=>s+d.minPayment,0);
-  const intMo=ds.reduce((s,d)=>s+Math.max(0,d.balance)*d.apr/1200,0);
-  const pct=start>0?Math.max(0,Math.min(100,(1-owed/start)*100)):0;
-  $('totalOwed').textContent=money(owed);
-  $('overallBar').style.width=pct+'%';
-  $('overallLbl').textContent=pct.toFixed(1)+'% paid off  ·  started at '+money(start,0);
-  $('sPaid').textContent=money(paid,0);
-  $('sMin').textContent=money(mins,0);
-  $('sInt').textContent=money(intMo,0);
-  const fm=debtFreeMonths();
-  $('sFree').textContent=!ds.length?'—':fm===0?'Done! 🎉':isFinite(fm)?monthLabel(fm):'Raise payments';
-  document.querySelectorAll('#stratSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===state.strategy));
-  $('stratHint').textContent={
-    snowball:'Snowball: smallest balance first. Pay minimums on everything, put any extra on the ★ Focus debt. Quick wins build momentum.',
-    avalanche:'Avalanche: highest interest rate first. Pay minimums on everything, put any extra on the ★ Focus debt. Saves the most interest.',
-    due:'Sorted by next due date so nothing slips past.'
-  }[state.strategy];
+  const m=viewMonth, bills=state.bills;
+  const total=bills.reduce((s,b)=>s+b.amount,0);
+  const paidBills=bills.filter(b=>isPaid(b,m));
+  const paidAmt=bills.reduce((s,b)=>s+paidIn(b,m),0);
+  const stillDue=bills.filter(b=>!isPaid(b,m)).reduce((s,b)=>s+b.amount,0);
+  const owed=bills.filter(hasBal).reduce((s,b)=>s+b.balance,0);
+  const pct=total>0?Math.min(100,(total-stillDue)/total*100):0;
+  $('mLabel').textContent=monthName(m);
+  $('todayBtn').style.display=m===curMonth()?'none':'';
+  $('hDue').textContent=money(stillDue);
+  $('hDueLbl').textContent=stillDue>0?'still due in '+monthName(m).split(' ')[0]:'All bills paid for '+monthName(m).split(' ')[0]+' ✓';
+  $('hBar').style.width=pct+'%';
+  $('hPct').textContent=Math.round(pct)+'% of this month’s bills paid';
+  $('sTotal').textContent=money(total);
+  $('sPaid').textContent=money(paidAmt);
+  $('sCount').textContent=paidBills.length+' of '+bills.length;
+  $('sOwed').textContent=bills.some(hasBal)?money(owed,0):'Add balances';
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
 
-  const list=$('list');
-  if(!ds.length){list.innerHTML='<div class="empty"><b>No debts added yet</b>Tap “Add Debt” to create your first banner — car loan, credit card, anything you owe.</div>';return}
-  const arr=sorted();
-  const focusId=state.strategy!=='due'?(arr.find(d=>d.balance>0)||{}).id:null;
-  let html='',shownPaidLbl=false;
-  arr.forEach(d=>{
-    if(d.balance<=0&&!shownPaidLbl){html+='<div class="sectionlbl">Paid off</div>';shownPaidLbl=true}
-    const p=d.startBalance>0?Math.max(0,Math.min(100,(1-d.balance/d.startBalance)*100)):100;
-    const n=monthsToPayoff(d.balance,d.apr,d.minPayment);
-    const ti=totalInterest(d.balance,d.apr,d.minPayment);
-    const due=daysUntilDue(d.dueDay);
-    const paidAmt=d.history.filter(h=>h.type==='payment').reduce((a,h)=>a+h.amount,0);
-    let badge='';
-    if(d.balance<=0)badge='<span class="badge paid">PAID OFF ✓</span>';
-    else if(d.id===focusId)badge='<span class="badge">★ FOCUS</span>';
-    if(d.balance>0&&due!==null&&due<=5)badge+=' <span class="badge due">Due '+(due===0?'today':'in '+due+'d')+'</span>';
-    let payoff='';
-    if(d.balance>0){
-      if(!isFinite(n))payoff='<span class="bad">At this minimum the balance won’t go down — interest is '+money(d.balance*d.apr/1200)+'/mo.</span>';
-      else payoff='At the minimum: paid off in <b>'+durLabel(n)+'</b> ('+monthLabel(n)+') · about <b>'+money(ti,0)+'</b> more interest';
-    } else payoff='Finished! Total paid: <b>'+money(paidAmt)+'</b>';
-    const hist=[...d.history].sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).map(h=>{
-      const cls=h.type==='payment'?'pay':h.type==='interest'?'int':'adj';
-      const lbl=h.type==='payment'?'Payment':h.type==='interest'?'Interest added':'Balance updated';
-      const amt=h.type==='payment'?'−'+money(h.amount):h.type==='interest'?'+'+money(h.amount):money(h.amount);
-      return '<div class="hrow"><span>'+esc(h.date)+' · '+lbl+(h.memo?' — '+esc(h.memo):'')+'</span><span><span class="amt '+cls+'">'+amt+'</span><button class="x" title="Remove" onclick="delTx(\''+d.id+'\',\''+h.id+'\')">✕</button></span></div>';
-    }).join('')||'<div class="note">No activity yet.</div>';
-    html+='<div class="card"><div class="stripe" style="background:'+d.color+'"></div><div class="body">'+
-      '<div class="chead"><div><h3 class="cname">'+esc(d.name)+'</h3><div class="ctype">'+esc(d.type)+'</div></div><div>'+badge+'</div></div>'+
-      '<div class="cbal">'+money(Math.max(0,d.balance))+' <small>owed</small></div>'+
-      '<div class="cgrid">'+
-        '<div><span>Interest</span><b>'+d.apr.toFixed(2)+'%</b></div>'+
-        '<div><span>Min payment</span><b>'+money(d.minPayment)+'</b></div>'+
-        '<div><span>Due</span><b>'+(d.dueDay?ord(d.dueDay):'—')+'</b></div>'+
-        '<div><span>Payments logged</span><b>'+money(paidAmt,0)+'</b></div>'+
-      '</div>'+
-      '<div class="bar"><div style="width:'+p+'%;background:'+d.color+'"></div></div>'+
-      '<div class="barlbl"><span>'+p.toFixed(1)+'% paid off</span><span>started at '+money(d.startBalance,0)+'</span></div>'+
-      '<div class="payoff">'+payoff+'</div>'+
-      '<div class="actions">'+
-        (d.balance>0?'<button class="btn sm" onclick="openTx(\''+d.id+'\',\'payment\')">Make Payment</button>':'')+
-        '<button class="btn ghost sm" onclick="openTx(\''+d.id+'\',\'adjust\')">Update Balance</button>'+
-        (d.balance>0&&d.apr>0?'<button class="btn ghost sm" onclick="openTx(\''+d.id+'\',\'interest\')">Add Interest</button>':'')+
-        '<button class="btn ghost sm" onclick="toggleHist(\''+d.id+'\')">History</button>'+
-        '<button class="btn ghost sm" onclick="openDebt(\''+d.id+'\')">Edit</button>'+
-      '</div>'+
-      '<div class="hist" id="h_'+d.id+'">'+hist+'</div>'+
-    '</div></div>';
-  });
-  list.innerHTML=html;
-  openHist.forEach(id=>{const e=$('h_'+id);if(e)e.classList.add('open')});
+  let list=bills;
+  if(tab==='unpaid')list=bills.filter(b=>!isPaid(b,m));
+  if(tab==='paid')list=bills.filter(b=>isPaid(b,m));
+  if(tab==='debts')list=bills.filter(b=>b.isDebt);
+  let html='';
+  if(tab==='debts'){
+    const withBal=list.filter(hasBal);
+    const need=list.length-withBal.length;
+    html+='<div class="debtsum">Total owed: <b class="num">'+money(owed)+'</b> across '+withBal.length+' debt'+(withBal.length===1?'':'s')+'.'+
+      (need?' <br>'+need+' debt'+(need>1?'s still need':' still needs')+' a balance. Tap one and enter the amount from your statement.':'')+'</div>';
+  }
+  if(!list.length){
+    html+='<div class="empty">'+(tab==='unpaid'?'Everything is paid for this month. 🎉':tab==='paid'?'Nothing marked paid yet this month.':'No bills here yet.')+'</div>';
+    $('list').innerHTML=html;return;
+  }
+  const sortMode=state.sort||'due';
+  document.querySelectorAll('#sortPill button').forEach(x=>x.classList.toggle('on',x.dataset.s===sortMode));
+  const groupHTML=(title,g,useDate)=>{
+    if(!g.length)return '';
+    const sub=tab==='debts'?g.filter(hasBal).reduce((s,b)=>s+b.balance,0):g.reduce((s,b)=>s+b.amount,0);
+    return '<div class="group"><div class="ghead"><span>'+esc(title)+'</span><span class="num">'+money(sub)+(tab==='debts'?' owed':'')+'</span></div>'+g.map(b=>rowHTML(b,m,useDate)).join('')+'</div>';
+  };
+  if(sortMode==='due'){
+    const byDue=(a,b)=>(a.dueDay||99)-(b.dueDay||99)||b.amount-a.amount;
+    const buckets=[['1st – 7th',1,7],['8th – 14th',8,14],['15th – 21st',15,21],['22nd – 31st',22,31]];
+    buckets.forEach(([t,lo,hi])=>{html+=groupHTML('Due '+t,list.filter(b=>b.dueDay>=lo&&b.dueDay<=hi).sort(byDue),true)});
+    html+=groupHTML('No due date yet — tap “Set due dates”',list.filter(b=>!b.dueDay).sort(byDue),true);
+  }else{
+    CATS.forEach(([cat])=>{html+=groupHTML(cat,list.filter(b=>b.cat===cat).sort((a,b)=>(a.dueDay||99)-(b.dueDay||99)||b.amount-a.amount),false)});
+  }
+  $('list').innerHTML=html;
 }
-const openHist=new Set();
-function toggleHist(id){openHist.has(id)?openHist.delete(id):openHist.add(id);$('h_'+id).classList.toggle('open')}
 
+function togglePaid(id){
+  const b=state.bills.find(x=>x.id===id), m=viewMonth;
+  if(isPaid(b,m)){
+    const removed=paysIn(b,m).map(h=>({...h}));
+    const prevBal=b.balance;
+    removed.forEach(h=>removeEntry(b,h.id));
+    save();render();
+    showToast(b.name+' marked unpaid',()=>{b.history.push(...removed);b.balance=prevBal;save();render()});
+  }else{
+    const date=m===curMonth()?todayStr():m+'-'+pad2(Math.min(b.dueDay||1,28));
+    const h=applyPay(b,b.amount,date,m);
+    save();render();
+    showToast(b.name+' paid · '+money(b.amount),()=>{removeEntry(b,h.id);save();render()});
+  }
+}
+
+function shiftMonth(d){const[y,mo]=viewMonth.split('-').map(Number);const t=new Date(y,mo-1+d,1);viewMonth=t.getFullYear()+'-'+pad2(t.getMonth()+1);render()}
+document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{tab=x.dataset.t;render();window.scrollTo({top:0})});
+
+document.querySelectorAll('#sortPill button').forEach(x=>x.onclick=()=>{state.sort=x.dataset.s;save();render()});
+function openDueDays(){
+  const bs=[...state.bills].sort((a,b)=>(a.dueDay||99)-(b.dueDay||99)||b.amount-a.amount);
+  $('ddList').innerHTML=bs.map(b=>'<div class="ddrow"><span>'+esc(b.name)+'<small>'+money(b.amount)+'</small></span><input type="number" inputmode="numeric" min="1" max="31" placeholder="day" data-id="'+b.id+'" value="'+(b.dueDay||'')+'"></div>').join('');
+  openM('mDue');
+}
+function saveDueDays(){
+  document.querySelectorAll('#ddList input').forEach(i=>{const b=state.bills.find(x=>x.id===i.dataset.id);const v=parseInt(i.value);b.dueDay=v>=1&&v<=31?v:null});
+  save();closeM('mDue');render();showToast('Due dates saved');
+}
 function openM(id){$(id).classList.add('open')}
 function closeM(id){$(id).classList.remove('open')}
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+document.querySelectorAll('.modal').forEach(md=>md.addEventListener('click',e=>{if(e.target===md)md.classList.remove('open')}));
 
-function renderColors(){$('dColors').innerHTML=COLORS.map(c=>'<button style="background:'+c+'" class="'+(c===pickedColor?'on':'')+'" onclick="pickedColor=\''+c+'\';renderColors()" type="button"></button>').join('')}
-function openDebt(id){
-  editId=id||null;const d=id?state.debts.find(x=>x.id===id):null;
-  $('dTitle').textContent=d?'Edit Debt':'Add Debt';
-  $('dName').value=d?d.name:'';$('dType').value=d?d.type:'Credit Card';
-  $('dBal').value=d?d.balance:'';$('dApr').value=d?d.apr:'';$('dMin').value=d?d.minPayment:'';
-  $('dDue').value=d&&d.dueDay?d.dueDay:'';$('dStart').value=d?d.startBalance:'';
-  $('dBal').disabled=!!d; $('dBal').title=d?'Use “Update Balance” on the card to change the balance':'';
-  pickedColor=d?d.color:COLORS[state.debts.length%COLORS.length];renderColors();
-  $('dDelete').style.display=d?'':'none';
-  openM('mDebt');setTimeout(()=>$('dName').focus(),50);
+$('bCat').innerHTML=CATS.map(c=>'<option>'+c[0]+'</option>').join('');
+
+function openBill(id){
+  editId=id||null;const b=id?state.bills.find(x=>x.id===id):null;
+  $('bTitle').textContent=b?b.name:'Add a Bill';
+  $('bName').value=b?b.name:'';$('bAmt').value=b?b.amount:'';$('bDue').value=b&&b.dueDay?b.dueDay:'';
+  $('bCat').value=b?b.cat:'Other';$('bIsDebt').checked=b?b.isDebt:false;
+  $('bBal').value=b&&typeof b.balance==='number'?b.balance:'';$('bApr').value=b&&b.apr?b.apr:'';
+  $('bStart').value=b&&b.startBalance?b.startBalance:'';$('bNotes').value=b?b.notes:'';
+  $('bDebtF').style.display=$('bIsDebt').checked?'':'none';
+  $('bDel').style.display=b?'':'none';
+  renderBillExtras(b);
+  openM('mBill');
+  if(!b)setTimeout(()=>$('bName').focus(),60);
 }
-function saveDebt(){
-  const name=$('dName').value.trim();if(!name){toast('Please enter a name');return}
-  const apr=num($('dApr').value),min=num($('dMin').value);
-  let due=parseInt($('dDue').value);due=due>=1&&due<=31?due:null;
-  if(editId){
-    const d=state.debts.find(x=>x.id===editId);
-    Object.assign(d,{name,type:$('dType').value,apr,minPayment:min,dueDay:due,color:pickedColor});
-    const sb=num($('dStart').value);d.startBalance=sb>0?sb:d.startBalance;
-  }else{
-    const bal=num($('dBal').value);if(bal<=0){toast('Enter the amount owed');return}
-    const sb=num($('dStart').value);
-    state.debts.push({id:uid(),name,type:$('dType').value,balance:bal,startBalance:sb>=bal?sb:bal,apr,minPayment:min,dueDay:due,color:pickedColor,history:[],created:today()});
-  }
-  save();closeM('mDebt');render();toast(editId?'Saved':'Debt added');
+function renderBillExtras(b){
+  if(!b){$('bPayBox').innerHTML='';$('bHistWrap').style.display='none';return}
+  const m=viewMonth, paid=isPaid(b,m);
+  let box='<div class="box"><div class="note" style="margin:0 0 4px">'+monthName(m)+'</div>'+
+    '<div class="big num">'+(paid?'Paid '+money(paidIn(b,m)):money(b.amount)+' due')+'</div>';
+  if(hasBal(b))box+='<div class="note" style="margin:6px 0 0">Balance owed: <b class="num" style="color:var(--ink)">'+money(b.balance)+'</b>'+(b.apr?' at '+b.apr+'% APR':'')+'</div>';
+  box+='<div class="r2" style="margin-top:10px"><div class="field" style="margin:0"><label>Payment amount ($)</label><input id="pAmt" type="number" inputmode="decimal" step="0.01" value="'+b.amount+'"></div>'+
+    '<div class="field" style="margin:0"><label>Date</label><input id="pDate" type="date" value="'+(m===curMonth()?todayStr():m+'-01')+'"></div></div>'+
+    '<div class="foot" style="justify-content:flex-start"><button class="btn sm" onclick="recordPay()">'+(paid?'Add another payment':'Record payment')+'</button>'+
+    (b.isDebt?'<button class="btn ghost sm" onclick="updBal()">Update balance</button>':'')+'</div></div>';
+  $('bPayBox').innerHTML=box;
+  const hs=[...b.history].sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts);
+  $('bHistWrap').style.display='';
+  $('bHist').innerHTML=hs.length?hs.map(h=>'<div class="h"><span>'+esc(h.date)+' · '+(h.type==='pay'?'Paid':'Balance set to')+(h.memo?' — '+esc(h.memo):'')+'</span><span><b class="num">'+money(h.amount)+'</b><button class="x" onclick="delEntry(\''+b.id+'\',\''+h.id+'\')" aria-label="Remove">✕</button></span></div>').join(''):'<div class="note">No payments recorded yet.</div>';
 }
-function deleteDebt(){
-  const d=state.debts.find(x=>x.id===editId);if(!d)return;
-  if(!confirm('Delete "'+d.name+'" and all its history?'))return;
-  state.debts=state.debts.filter(x=>x.id!==editId);save();closeM('mDebt');render();toast('Deleted');
+function recordPay(){
+  const b=state.bills.find(x=>x.id===editId);const a=num($('pAmt').value);if(a<=0){showToast('Enter an amount');return}
+  const d=$('pDate').value||todayStr();applyPay(b,a,d,viewMonth);save();render();renderBillExtras(b);showToast('Payment recorded');
+}
+function updBal(){
+  const b=state.bills.find(x=>x.id===editId);
+  const v=prompt('New balance from your statement for '+b.name+':',typeof b.balance==='number'?b.balance:'');
+  if(v===null)return;const n=num(v);if(n<0)return;
+  b.history.push({id:uid(),type:'adjust',amount:r2(n),prev:b.balance,date:todayStr(),ts:Date.now()});
+  if(!b.startBalance||n>b.startBalance)b.startBalance=r2(n);
+  b.balance=r2(n);b.isDebt=true;save();render();openBill(b.id);showToast('Balance updated');
+}
+function delEntry(bid,hid){
+  if(!confirm('Remove this entry?'))return;
+  const b=state.bills.find(x=>x.id===bid);removeEntry(b,hid);save();render();renderBillExtras(b);
+}
+function saveBill(){
+  const name=$('bName').value.trim();if(!name){showToast('Enter a name');return}
+  const amount=r2(num($('bAmt').value));
+  let due=parseInt($('bDue').value);due=due>=1&&due<=31?due:null;
+  const isDebt=$('bIsDebt').checked;
+  const balRaw=$('bBal').value.trim(), bal=balRaw===''?null:r2(num(balRaw));
+  const apr=num($('bApr').value)||null, st=num($('bStart').value)||null;
+  let b=editId?state.bills.find(x=>x.id===editId):null;
+  if(!b){b={id:uid(),history:[]};state.bills.push(b)}
+  const oldBal=b.balance;
+  Object.assign(b,{name,amount,dueDay:due,cat:$('bCat').value,isDebt,apr,notes:$('bNotes').value.trim()});
+  b.balance=isDebt?bal:null;
+  if(isDebt&&bal!==null&&oldBal!==bal&&editId)b.history.push({id:uid(),type:'adjust',amount:bal,prev:oldBal,date:todayStr(),ts:Date.now()});
+  b.startBalance=isDebt?(st&&bal!==null&&st>=bal?st:(b.startBalance&&bal!==null&&b.startBalance>=bal?b.startBalance:bal)):null;
+  save();closeM('mBill');render();showToast('Saved');
+}
+function deleteBill(){
+  const b=state.bills.find(x=>x.id===editId);
+  if(!confirm('Delete '+b.name+' and its history?'))return;
+  state.bills=state.bills.filter(x=>x.id!==editId);save();closeM('mBill');render();showToast('Deleted');
 }
 
-function openTx(id,type){
-  const d=state.debts.find(x=>x.id===id);txCtx={id,type};
-  $('tDate').value=today();$('tMemo').value='';
-  if(type==='payment'){$('tTitle').textContent='Payment — '+d.name;$('tAmtLbl').textContent='Payment amount ($)';$('tAmt').value=d.minPayment||'';$('tNote').textContent='Current balance '+money(d.balance)+'. The payment is subtracted from the balance.'}
-  if(type==='interest'){const i=+(d.balance*d.apr/1200).toFixed(2);$('tTitle').textContent='Add Interest — '+d.name;$('tAmtLbl').textContent='Interest charged ($)';$('tAmt').value=i;$('tNote').textContent='Estimated one month of interest at '+d.apr+'% APR. Change it to match your statement if it differs.'}
-  if(type==='adjust'){$('tTitle').textContent='Update Balance — '+d.name;$('tAmtLbl').textContent='New balance ($)';$('tAmt').value=d.balance;$('tNote').textContent='Enter the exact balance from your latest statement. This keeps everything accurate, including interest and fees.'}
-  openM('mTx');setTimeout(()=>{$('tAmt').focus();$('tAmt').select()},50);
-}
-function saveTx(){
-  const d=state.debts.find(x=>x.id===txCtx.id);const amt=num($('tAmt').value);
-  if(txCtx.type!=='adjust'&&amt<=0){toast('Enter an amount');return}
-  if(amt<0){toast('Enter an amount');return}
-  const h={id:uid(),ts:Date.now(),type:txCtx.type,date:$('tDate').value||today(),memo:$('tMemo').value.trim()};
-  if(txCtx.type==='payment'){h.amount=amt;d.balance=+(d.balance-amt).toFixed(2)}
-  if(txCtx.type==='interest'){h.amount=amt;d.balance=+(d.balance+amt).toFixed(2)}
-  if(txCtx.type==='adjust'){h.amount=amt;h.prev=d.balance;d.balance=+amt.toFixed(2);if(amt>d.startBalance)d.startBalance=amt}
-  if(d.balance<0)d.balance=0;
-  d.history.push(h);save();closeM('mTx');render();
-  toast(d.balance<=0?'🎉 '+d.name+' is PAID OFF!':txCtx.type==='payment'?'Payment recorded':'Updated');
-}
-function delTx(did,hid){
-  const d=state.debts.find(x=>x.id===did);const h=d.history.find(x=>x.id===hid);
-  if(!confirm('Remove this entry and undo its effect on the balance?'))return;
-  if(h.type==='payment')d.balance=+(d.balance+h.amount).toFixed(2);
-  if(h.type==='interest')d.balance=+Math.max(0,d.balance-h.amount).toFixed(2);
-  if(h.type==='adjust'&&typeof h.prev==='number')d.balance=h.prev;
-  d.history=d.history.filter(x=>x.id!==hid);save();render();
+// toast
+let toastTimer;
+function showToast(msg,undo){
+  $('toastMsg').textContent=msg;const u=$('toastUndo');u.style.display=undo?'':'none';
+  u.onclick=()=>{if(undo)undo();$('toast').classList.remove('show')};
+  $('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),undo?4500:2200);
 }
 
-document.querySelectorAll('#stratSeg button').forEach(b=>b.onclick=()=>{state.strategy=b.dataset.s;save();render()});
-
-// settings / PIN
-function openSettings(){$('pinStatus').textContent=state.pin?'PIN lock is ON. The app asks for your PIN each time it opens.':'PIN lock is OFF.';$('pinOff').style.display=state.pin?'':'none';$('pinNew').value='';openM('mSet')}
-function setPin(){const p=$('pinNew').value;if(!/^\d{4}$/.test(p)){toast('PIN must be 4 digits');return}state.pin=p;save();openSettings();toast('PIN set')}
-function removePin(){state.pin=null;save();openSettings();toast('PIN turned off')}
+// settings
+function openSettings(){
+  $('pinStatus').textContent=state.pin?'PIN lock is ON.':'PIN lock is OFF.';
+  $('pinOff').style.display=state.pin?'':'none';$('pinNew').value='';
+  let old=null;try{old=JSON.parse(localStorage.getItem(OLDKEY)||'null')}catch(e){}
+  if(old&&Array.isArray(old.debts)&&old.debts.length){
+    $('oldWrap').style.display='';
+    $('oldNote').textContent='The earlier version of this app has '+old.debts.length+' debt'+(old.debts.length>1?'s':'')+' saved ('+old.debts.map(d=>d.name).join(', ')+'). Bring their balances in: a debt whose name matches a bill updates that bill; others are added as new bills.';
+  } else $('oldWrap').style.display='none';
+  openM('mSet');
+}
+function setPin(){const p=$('pinNew').value;if(!/^\d{4}$/.test(p)){showToast('PIN must be 4 digits');return}state.pin=p;save();openSettings();showToast('PIN set')}
+function removePin(){state.pin=null;save();openSettings();showToast('PIN turned off')}
+function importOld(){
+  let old;try{old=JSON.parse(localStorage.getItem(OLDKEY)||'null')}catch(e){}
+  if(!old||!old.debts)return;let upd=0,add=0;
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  old.debts.forEach(d=>{
+    let b=state.bills.find(x=>norm(x.name)===norm(d.name));
+    if(b)upd++;else{b={id:uid(),name:d.name,amount:d.minPayment||0,cat:'Cards & Loans',dueDay:d.dueDay||null,notes:'',history:[]};state.bills.push(b);add++}
+    Object.assign(b,{isDebt:true,balance:r2(d.balance),apr:d.apr||null,startBalance:d.startBalance||d.balance});
+    if(!b.dueDay&&d.dueDay)b.dueDay=d.dueDay;
+  });
+  save();render();closeM('mSet');showToast('Updated '+upd+', added '+add);
+}
 function exportData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='debt-reducer-backup-'+today()+'.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='debt-tracker-backup-'+todayStr()+'.json';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 function importData(inp){
-  const f=inp.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.debts))throw 0;if(!confirm('Replace everything here with this backup?'))return;state=Object.assign({debts:[],strategy:'snowball',pin:null},s);save();render();closeM('mSet');toast('Backup restored')}catch(e){toast('That file is not a Debt Reducer backup')}};
-  r.readAsText(f);inp.value='';
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!Array.isArray(s.bills))throw 0;if(!confirm('Replace everything here with this backup?'))return;state=s;save();render();closeM('mSet');showToast('Backup restored')}catch(e){showToast('That isn’t a Debt Tracker backup')}};
+  rd.readAsText(f);inp.value='';
 }
+
+// PIN pad
 let entry='';
-function buildPad(){
-  const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];
-  $('pad').innerHTML=keys.map(k=>'<button class="'+(k===''?'blank':'')+'" data-k="'+k+'">'+k+'</button>').join('');
-  $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>pinKey(b.dataset.k));
-}
-function pinKey(k){
-  if(k==='⌫')entry=entry.slice(0,-1);else if(entry.length<4)entry+=k;
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>'<button class="'+(k?'':'blank')+'" data-k="'+k+'">'+k+'</button>').join('');
+$('pad').querySelectorAll('button').forEach(x=>x.onclick=()=>{
+  const k=x.dataset.k;if(k==='⌫')entry=entry.slice(0,-1);else if(entry.length<4)entry+=k;
   [...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<entry.length));
   if(entry.length===4){
     if(entry===state.pin){$('lock').classList.remove('open');entry=''}
     else{$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');entry='';[...$('dots').children].forEach(d=>d.classList.remove('f'))},400)}
   }
-}
+});
 
-load();buildPad();render();
+load();render();
 if(state.pin)$('lock').classList.add('open');
+// roll over to the new month automatically if the app stays open
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&viewMonth<curMonth()&&viewMonth===lastSeen){viewMonth=curMonth();render()}lastSeen=curMonth()});
+let lastSeen=curMonth();
 </script>
 </body>
 </html>
